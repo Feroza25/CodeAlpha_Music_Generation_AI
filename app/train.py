@@ -1,12 +1,20 @@
+import os
 import numpy as np
 import pickle
 from tensorflow.keras.models import Sequential
 from tensorflow.keras.layers import Dense, Dropout, LSTM
 from tensorflow.keras.utils import to_categorical
 
+# ---------- PATH SETUP ----------
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA_DIR = os.path.join(BASE_DIR, "data")
+MODEL_PATH = os.path.join(BASE_DIR, "music_model.h5")
+NOTES_PATH = os.path.join(DATA_DIR, "notes.pkl")
+# --------------------------------
+
 SEQUENCE_LENGTH = 50
 
-with open("data/notes.pkl", "rb") as f:
+with open(NOTES_PATH, "rb") as f:
     notes = pickle.load(f)
 
 unique_notes = sorted(set(notes))
@@ -28,16 +36,15 @@ network_input = network_input / float(len(unique_notes))
 network_output = to_categorical(network_output)
 
 model = Sequential()
-model.add(LSTM(256, input_shape=(network_input.shape[1], network_input.shape[2]), return_sequences=True))
+model.add(LSTM(256, return_sequences=True, input_shape=(network_input.shape[1], 1)))
 model.add(Dropout(0.3))
 model.add(LSTM(256))
 model.add(Dense(256))
-model.add(Dense(len(unique_notes), activation='softmax'))
+model.add(Dense(len(unique_notes), activation="softmax"))
 
-model.compile(loss='categorical_crossentropy', optimizer='adam')
+model.compile(loss="categorical_crossentropy", optimizer="adam")
 
 model.fit(network_input, network_output, epochs=30, batch_size=64)
 
-model.save("music_model.h5")
-
-print("🎵 Model training completed")
+model.save(MODEL_PATH)
+print("🎵 Model training completed and saved")

@@ -2,9 +2,15 @@ import os
 import pickle
 from music21 import converter, instrument, note, chord
 
+# ---------- PATH SETUP ----------
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA_DIR = os.path.join(BASE_DIR, "data")
+MIDI_DIR = os.path.join(DATA_DIR, "midi_files")
+NOTES_PATH = os.path.join(DATA_DIR, "notes.pkl")
+# --------------------------------
+
 def extract_notes(midi_path):
     notes = []
-
     midi = converter.parse(midi_path)
     parts = instrument.partitionByInstrument(midi)
 
@@ -24,12 +30,12 @@ def extract_notes(midi_path):
 
 all_notes = []
 
-for file in os.listdir("data/midi_files"):
+for file in os.listdir(MIDI_DIR):
     if file.endswith(".mid"):
-        file_path = f"data/midi_files/{file}"
+        file_path = os.path.join(MIDI_DIR, file)
         all_notes.extend(extract_notes(file_path))
 
-with open("data/notes.pkl", "wb") as f:
+with open(NOTES_PATH, "wb") as f:
     pickle.dump(all_notes, f)
 
-print("✅ Notes extracted and saved")
+print("✅ Notes extracted and saved to data/notes.pkl")
